@@ -19,18 +19,11 @@ class FirestoreService @Inject constructor(
         return firestore.collection("users").document(uid).get().await().getString("name")
     }
 
-    suspend fun validatePassword(uid: String, password: String): Boolean {
-        val userData = firestore.collection("users").document(uid).get().await()
-        val storedHash = userData.getString("password")
-        return storedHash == password.hashCode().toString()
-    }
-
-    fun saveUserData(uid: String, name: String, email: String, password: String) {
+    fun saveUserData(uid: String, name: String, email: String) {
         firestore.collection("users").document(uid).set(
             mapOf(
                 "name" to name,
-                "email" to email,
-                "password" to password.hashCode().toString()
+                "email" to email
             )
         )
     }
@@ -43,11 +36,5 @@ class FirestoreService @Inject constructor(
                 "email" to (document.getString("email") ?: "")
             )
         } else null
-    }
-
-    suspend fun updateUserPassword(uid: String, newPassword: String) {
-        firestore.collection("users").document(uid)
-            .update("password", newPassword.hashCode().toString())
-            .await()
     }
 }

@@ -3,7 +3,6 @@ package ifsp.project.welnessmind.data.repository
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
-import ifsp.project.welnessmind.data.remote.FirestoreService
 import ifsp.project.welnessmind.domain.model.User
 import ifsp.project.welnessmind.domain.repository.AccountService
 import kotlinx.coroutines.channels.awaitClose
@@ -12,9 +11,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-class AccountServiceImpl @Inject constructor(
-    private val firestoreService: FirestoreService
-) : AccountService {
+class AccountServiceImpl @Inject constructor() : AccountService {
     override val currentUser: Flow<User?>  // Fluxo de dados assíncronos para representar o usuário atual (podendo ser nulo)
         get() = callbackFlow { // emite valores baseado em eventos, como alterações no estado de autenticação do usuário no Firebase Auth
             val listener = FirebaseAuth.AuthStateListener { auth ->
@@ -82,9 +79,6 @@ class AccountServiceImpl @Inject constructor(
             val user = Firebase.auth.currentUser
             if (user != null) {
                 user.updatePassword(newPassword).await()
-                // TODO Aqui você deve atualizar a senha no Firestore também
-                // Assumindo que você tem acesso ao FirestoreService
-                firestoreService.updateUserPassword(user.uid, newPassword)
             } else {
                 throw Exception("Usuário não está autenticado")
             }

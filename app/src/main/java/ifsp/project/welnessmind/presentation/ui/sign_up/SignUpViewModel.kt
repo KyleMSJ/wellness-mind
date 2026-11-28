@@ -74,8 +74,7 @@ class SignUpViewModel @Inject constructor(
                 firestoreService.saveUserData(
                     uid = uid,
                     name = name.value,
-                    email = email.value,
-                    password = password.value
+                    email = email.value
                 )
                 openAndPopUp(EDIT_SCREEN, SIGN_UP_SCREEN)
             } catch (e: Exception) {

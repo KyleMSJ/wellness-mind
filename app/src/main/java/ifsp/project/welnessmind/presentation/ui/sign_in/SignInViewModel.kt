@@ -5,7 +5,6 @@ import ifsp.project.welnessmind.HOME_SCREEN
 import ifsp.project.welnessmind.RECOVERY_SCREEN
 import ifsp.project.welnessmind.SIGN_IN_SCREEN
 import ifsp.project.welnessmind.SIGN_UP_SCREEN
-import ifsp.project.welnessmind.data.remote.FirestoreService
 import ifsp.project.welnessmind.domain.repository.AccountService
 import ifsp.project.welnessmind.presentation.ui.WelnessAppViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,8 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SignInViewModel @Inject constructor(
-    private val accountService: AccountService,
-    private val firestoreService: FirestoreService
+    private val accountService: AccountService
 ) : WelnessAppViewModel() {
     val email =
         MutableStateFlow("") // gerenciando o estado do email, inicializado como uma string vazia
@@ -48,15 +46,8 @@ class SignInViewModel @Inject constructor(
                     return@launchCatching
                 }
 
+                // Se signIn não lançar exceção, o Firebase Auth já validou a senha
                 accountService.signIn(email.value, password.value)
-                val uid = accountService.currentUserId
-                
-                // Validar senha no Firestore
-                if (!firestoreService.validatePassword(uid, password.value)) {
-                    _errorMessage.value = "Senha incorreta"
-                    return@launchCatching
-                }
-                
                 _errorMessage.value = null
                 openAndPopUp(HOME_SCREEN, SIGN_IN_SCREEN)
 
