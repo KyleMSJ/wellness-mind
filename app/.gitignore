@@ -1,1 +1,29 @@
-/build
+# Build e Gradle
+*.iml
+.gradle/
+build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# Configuração local da máquina (caminho do SDK etc.)
+local.properties
+
+# Android Studio (mantém só o que é compartilhável)
+.idea/*
+!.idea/codeStyles/
+!.idea/runConfigurations/
+.DS_Store
+
+# Assinatura de app e segredos
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+
+# Logs e temporários
+*.log
+*.hprof
+
+#
+app/google-services.json

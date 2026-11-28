@@ -63,8 +63,8 @@ dependencies {
     // Navigation Compose
     implementation(libs.androidx.navigation.compose)
     // Dagger / Hilt -> Injeção de Dependência
-    implementation("com.google.dagger:hilt-android:2.51.1")
-    kapt("com.google.dagger:hilt-android-compiler:2.51.1")
+    implementation(libs.hilt.android.v2511)
+    kapt(libs.hilt.android.compiler.v2511)
     implementation(libs.androidx.hilt.navigation.compose)
 
     // Default Libs
