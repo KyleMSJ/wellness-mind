@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle.Companion.Italic
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -37,6 +38,7 @@ import ifsp.project.welnessmind.R
 
 const val appName = "Wellness Mind"
 
+@Preview
 @Composable // View
 fun FirstScreen(navController: NavController) {
     Scaffold { innerPadding ->

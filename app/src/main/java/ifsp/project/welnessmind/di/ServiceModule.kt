@@ -1,4 +1,4 @@
-package ifsp.project.welnessmind.domain.model.module
+package ifsp.project.welnessmind.di
 
 import dagger.Binds
 import dagger.Module

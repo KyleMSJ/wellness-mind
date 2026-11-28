@@ -82,7 +82,7 @@ class AccountServiceImpl @Inject constructor(
             val user = Firebase.auth.currentUser
             if (user != null) {
                 user.updatePassword(newPassword).await()
-                // Aqui você deve atualizar a senha no Firestore também
+                // TODO Aqui você deve atualizar a senha no Firestore também
                 // Assumindo que você tem acesso ao FirestoreService
                 firestoreService.updateUserPassword(user.uid, newPassword)
             } else {
