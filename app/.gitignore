@@ -1,3 +1,7 @@
+*.log
+hs_err_pid*
+.idea/
+
 # Build e Gradle
 *.iml
 .gradle/
@@ -26,4 +30,4 @@ secrets.properties
 *.hprof
 
 #
-app/google-services.json
+google-services.json
