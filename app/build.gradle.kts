@@ -7,6 +7,15 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
+// Emulador do Firebase: desligado por padrão. Para ligar no build de debug, coloque
+// wellness.firebaseEmulator=true em ~/.gradle/gradle.properties (fora do repositório)
+// ou passe -Pwellness.firebaseEmulator=true. O host padrão 10.0.2.2 é o PC visto de
+// dentro do emulador do Android Studio.
+val useFirebaseEmulator = providers.gradleProperty("wellness.firebaseEmulator")
+    .orNull?.toBoolean() ?: false
+val firebaseEmulatorHost = providers.gradleProperty("wellness.firebaseEmulatorHost")
+    .orNull ?: "10.0.2.2"
+
 android {
     namespace = "ifsp.project.welnessmind"
     compileSdk = 34
@@ -26,8 +35,13 @@ android {
         debug {
             isDebuggable = true
             isMinifyEnabled = false
+            buildConfigField("boolean", "USE_FIREBASE_EMULATOR", useFirebaseEmulator.toString())
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"$firebaseEmulatorHost\"")
         }
         release {
+            // Release nunca usa o emulador, independente da propriedade
+            buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"\"")
             isMinifyEnabled = true  // "minificação": reduzir o tamanho do código, resultando em um arquivo final mais compacto, para melhorar o desempenho do aplicativo
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -44,6 +58,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true // gera ifsp.project.welnessmind.BuildConfig (desligado por padrão no AGP 8)
     }
 }
 

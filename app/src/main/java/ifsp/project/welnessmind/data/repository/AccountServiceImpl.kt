@@ -1,8 +1,6 @@
 package ifsp.project.welnessmind.data.repository
 
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 import ifsp.project.welnessmind.domain.model.User
 import ifsp.project.welnessmind.domain.repository.AccountService
 import kotlinx.coroutines.channels.awaitClose
@@ -11,26 +9,29 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-class AccountServiceImpl @Inject constructor() : AccountService {
+// O FirebaseAuth vem do FirebaseModule (Hilt), já configurado para o emulador quando ele está ligado
+class AccountServiceImpl @Inject constructor(
+    private val auth: FirebaseAuth
+) : AccountService {
     override val currentUser: Flow<User?>  // Fluxo de dados assíncronos para representar o usuário atual (podendo ser nulo)
         get() = callbackFlow { // emite valores baseado em eventos, como alterações no estado de autenticação do usuário no Firebase Auth
-            val listener = FirebaseAuth.AuthStateListener { auth ->
-                this.trySend(auth.currentUser?.let { User(it.uid) }) // envia o usuário atual para o fluxo, ou null se não estiver autenticado
+            val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+                this.trySend(firebaseAuth.currentUser?.let { User(it.uid) }) // envia o usuário atual para o fluxo, ou null se não estiver autenticado
             }
-            Firebase.auth.addAuthStateListener(listener)
-            awaitClose { Firebase.auth.removeAuthStateListener(listener) } // remove o listener quando o fluxo é fechado
+            auth.addAuthStateListener(listener)
+            awaitClose { auth.removeAuthStateListener(listener) } // remove o listener quando o fluxo é fechado
         }
 
     override val currentUserId: String
-        get() = Firebase.auth.currentUser?.uid.orEmpty() // retorna o ID do usuário como uma string
+        get() = auth.currentUser?.uid.orEmpty() // retorna o ID do usuário como uma string
 
     override fun hasUser(): Boolean {
-        return Firebase.auth.currentUser != null
+        return auth.currentUser != null
     }
 
     override suspend fun signIn(email: String, password: String) {
         try {
-            Firebase.auth.signInWithEmailAndPassword(email, password).await()
+            auth.signInWithEmailAndPassword(email, password).await()
         } catch (e: Exception) {
             when {
                 e.message?.contains("ERROR_USER_NOT_FOUND") == true -> throw Exception("ERROR_USER_NOT_FOUND")
@@ -43,7 +44,7 @@ class AccountServiceImpl @Inject constructor() : AccountService {
 
     override suspend fun signUp(email: String, password: String) {
         try {
-            Firebase.auth.createUserWithEmailAndPassword(email, password).await()
+            auth.createUserWithEmailAndPassword(email, password).await()
         } catch (e: Exception) {
             when {
                 e.message?.contains("ERROR_EMAIL_ALREADY_IN_USE") == true -> throw Exception("ERROR_EMAIL_ALREADY_IN_USE")
@@ -55,16 +56,16 @@ class AccountServiceImpl @Inject constructor() : AccountService {
     }
 
     override suspend fun signOut() {
-        Firebase.auth.signOut()
+        auth.signOut()
     }
 
     override suspend fun deleteAccount() {
-        Firebase.auth.currentUser!!.delete().await() // operador !! garante que não seja nulo
+        auth.currentUser!!.delete().await() // operador !! garante que não seja nulo
     }
 
     override suspend fun sendRecoveryEmail(email: String) {
         try {
-            Firebase.auth.sendPasswordResetEmail(email).await()
+            auth.sendPasswordResetEmail(email).await()
         } catch (e: Exception) {
             when {
                 e.message?.contains("ERROR_USER_NOT_FOUND") == true -> throw Exception("Usuário não encontrado")
@@ -76,7 +77,7 @@ class AccountServiceImpl @Inject constructor() : AccountService {
 
     override suspend fun updatePassword(newPassword: String) {
         try {
-            val user = Firebase.auth.currentUser
+            val user = auth.currentUser
             if (user != null) {
                 user.updatePassword(newPassword).await()
             } else {
