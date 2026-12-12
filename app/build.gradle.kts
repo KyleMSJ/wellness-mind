@@ -35,8 +35,11 @@ android {
         debug {
             isDebuggable = true
             isMinifyEnabled = false
-            buildConfigField("boolean", "USE_FIREBASE_EMULATOR", useFirebaseEmulator.toString())
-            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"$firebaseEmulatorHost\"")
+            // Valores calculados em tempo de execução, e não constantes: se fossem constantes, o Kotlin
+            // copiaria o valor para quem usa o campo, e a compilação incremental não recompilaria
+            // esse código quando a propriedade mudasse (ver docs/DECISOES.md)
+            buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "Boolean.parseBoolean(\"$useFirebaseEmulator\")")
+            buildConfigField("String", "FIREBASE_EMULATOR_HOST", "String.valueOf(\"$firebaseEmulatorHost\")")
         }
         release {
             // Release nunca usa o emulador, independente da propriedade

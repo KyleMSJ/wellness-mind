@@ -25,3 +25,14 @@
 - O Android 9+ bloqueia HTTP sem criptografia. Um `network_security_config` só de debug libera HTTP apenas para `10.0.2.2`, `127.0.0.1` e `localhost`.
 
 **O que mudou no código:** o `FirebaseModule` fornece `FirebaseAuth` e `FirebaseFirestore` (com o emulador nos dois, quando ligado). O `AccountServiceImpl` recebe o `FirebaseAuth` por construtor, e não usa mais `Firebase.auth` estático. As constantes de host e porta saíram de `AppRoutes.kt`.
+
+## 2026-12-11 — Campos do emulador no BuildConfig não são constantes
+
+**Decisão:** no build de debug, `USE_FIREBASE_EMULATOR` e `FIREBASE_EMULATOR_HOST` são gerados como valores calculados em tempo de execução (`Boolean.parseBoolean(...)` e `String.valueOf(...)`), e não como constantes. É o mesmo truque que o AGP usa no `BuildConfig.DEBUG`.
+
+**Por quê:**
+- Um campo `static final` com valor literal é uma constante de compilação, e o Kotlin copia o valor para dentro de quem o usa. Com `false`, o `if (BuildConfig.USE_FIREBASE_EMULATOR)` do `FirebaseModule` virou código morto, e o compilador apagou o `useEmulator`.
+- Ao trocar a propriedade para `true`, o Gradle regenerou o `BuildConfig`, mas a compilação incremental do Kotlin não recompilou o `FirebaseModule`. O APK continuou indo para o Firebase real, e só um `clean` resolvia. Isso foi confirmado com `javap` no `.class`.
+- Com o valor calculado em tempo de execução, o `FirebaseModule` lê o campo do `BuildConfig` na hora, e trocar a flag não exige `clean`.
+
+**Cuidado relacionado:** o `~/.gradle/gradle.properties` deve ser salvo em UTF-8 **sem BOM**. O Notepad e o PowerShell (`Out-File`, `Set-Content -Encoding utf8`) gravam um BOM no início, e com ele o Gradle lê a primeira chave com lixo na frente e ignora a propriedade.
