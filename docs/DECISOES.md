@@ -35,4 +35,6 @@
 - Ao trocar a propriedade para `true`, o Gradle regenerou o `BuildConfig`, mas a compilação incremental do Kotlin não recompilou o `FirebaseModule`. O APK continuou indo para o Firebase real, e só um `clean` resolvia. Isso foi confirmado com `javap` no `.class`.
 - Com o valor calculado em tempo de execução, o `FirebaseModule` lê o campo do `BuildConfig` na hora, e trocar a flag não exige `clean`.
 
+**Resultado (2026-12-13):** é essa mudança que faz o emulador funcionar. Com a flag ligada, uma conta cadastrada pelo app apareceu no Emulator UI (`localhost:4000/auth`) e não no console do Firebase real. Até então, o `FirebaseModule` compilado não tinha a chamada `useEmulator`, e o app sempre ia para o Firebase real. Depois desta mudança, foi preciso um `clean` uma única vez, para descartar o bytecode antigo; depois dele, trocar a flag não exige mais `clean`. Se o teste falhar de novo, primeiro confirme que o APK novo foi instalado: o `lastUpdateTime` em `adb shell dumpsys package ifsp.project.welnessmind` deve ter mudado.
+
 **Cuidado relacionado:** o `~/.gradle/gradle.properties` deve ser salvo em UTF-8 **sem BOM**. O Notepad e o PowerShell (`Out-File`, `Set-Content -Encoding utf8`) gravam um BOM no início, e com ele o Gradle lê a primeira chave com lixo na frente e ignora a propriedade.
