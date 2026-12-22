@@ -5,8 +5,10 @@ import ifsp.project.welnessmind.EDIT_SCREEN
 import ifsp.project.welnessmind.SIGN_IN_SCREEN
 import ifsp.project.welnessmind.SIGN_UP_SCREEN
 import ifsp.project.welnessmind.data.remote.FirestoreService
+import ifsp.project.welnessmind.domain.model.AuthException
 import ifsp.project.welnessmind.domain.repository.AccountService
 import ifsp.project.welnessmind.presentation.ui.WelnessAppViewModel
+import ifsp.project.welnessmind.presentation.ui.toMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,6 +61,11 @@ class SignUpViewModel @Inject constructor(
     fun onSignUpClick(openAndPopUp: (String, String) -> Unit) {
         launchCatching {
             try {
+                if (email.value.isEmpty()) {
+                    _errorMessage.value = "Email não pode ser vazio"
+                    return@launchCatching
+                }
+
                 validatePassword(password.value)?.let { error ->
                     _errorMessage.value = error
                     return@launchCatching
@@ -77,13 +84,10 @@ class SignUpViewModel @Inject constructor(
                     email = email.value
                 )
                 openAndPopUp(EDIT_SCREEN, SIGN_UP_SCREEN)
+            } catch (e: AuthException) {
+                _errorMessage.value = e.error.toMessage("Erro ao fazer cadastro. Tente novamente")
             } catch (e: Exception) {
-                when (e.message) {
-                    "ERROR_EMAIL_ALREADY_IN_USE" -> _errorMessage.value = "Email já cadastrado"
-                    "ERROR_INVALID_EMAIL" -> _errorMessage.value = "Email inválido"
-                    "ERROR_WEAK_PASSWORD" -> _errorMessage.value = "Senha muito fraca"
-                    else -> _errorMessage.value = "Erro ao fazer cadastro. Tente novamente"
-                }
+                _errorMessage.value = "Erro ao fazer cadastro. Tente novamente"
             }
         }
     }

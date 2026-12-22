@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ifsp.project.welnessmind.RECOVERY_SCREEN
 import ifsp.project.welnessmind.SIGN_IN_SCREEN
+import ifsp.project.welnessmind.domain.model.AuthError
+import ifsp.project.welnessmind.domain.model.AuthException
 import ifsp.project.welnessmind.domain.repository.AccountService
 import ifsp.project.welnessmind.presentation.ui.WelnessAppViewModel
+import ifsp.project.welnessmind.presentation.ui.toMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
@@ -36,8 +39,13 @@ class RecoveryViewModel @Inject constructor(
                 /* TODO retorno visual na UI do tipo: "E-mail de recuperação enviado com sucesso" */
                 openAndPopUp(SIGN_IN_SCREEN, RECOVERY_SCREEN)
 
+            } catch (e: AuthException) {
+                val fallback = "Erro ao enviar e-mail de recuperação"
+                // Aqui não há senha, e não revelamos se o e-mail tem conta
+                _errorMessage.value =
+                    if (e.error == AuthError.INVALID_CREDENTIALS) fallback else e.error.toMessage(fallback)
             } catch (e: Exception) {
-                _errorMessage.value = e.message ?: "Erro ao enviar e-mail de recuperação"
+                _errorMessage.value = "Erro ao enviar e-mail de recuperação"
             }
         }
     }

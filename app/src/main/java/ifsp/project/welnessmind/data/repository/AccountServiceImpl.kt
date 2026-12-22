@@ -1,8 +1,10 @@
 package ifsp.project.welnessmind.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
+import ifsp.project.welnessmind.domain.model.AuthException
 import ifsp.project.welnessmind.domain.model.User
 import ifsp.project.welnessmind.domain.repository.AccountService
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -29,30 +31,12 @@ class AccountServiceImpl @Inject constructor(
         return auth.currentUser != null
     }
 
-    override suspend fun signIn(email: String, password: String) {
-        try {
-            auth.signInWithEmailAndPassword(email, password).await()
-        } catch (e: Exception) {
-            when {
-                e.message?.contains("ERROR_USER_NOT_FOUND") == true -> throw Exception("ERROR_USER_NOT_FOUND")
-                e.message?.contains("ERROR_WRONG_PASSWORD") == true -> throw Exception("ERROR_WRONG_PASSWORD")
-                e.message?.contains("ERROR_INVALID_EMAIL") == true -> throw Exception("ERROR_INVALID_EMAIL")
-                else -> throw e
-            }
-        }
+    override suspend fun signIn(email: String, password: String) = translatingErrors {
+        auth.signInWithEmailAndPassword(email, password).await()
     }
 
-    override suspend fun signUp(email: String, password: String) {
-        try {
-            auth.createUserWithEmailAndPassword(email, password).await()
-        } catch (e: Exception) {
-            when {
-                e.message?.contains("ERROR_EMAIL_ALREADY_IN_USE") == true -> throw Exception("ERROR_EMAIL_ALREADY_IN_USE")
-                e.message?.contains("ERROR_INVALID_EMAIL") == true -> throw Exception("ERROR_INVALID_EMAIL")
-                e.message?.contains("ERROR_WEAK_PASSWORD") == true -> throw Exception("ERROR_WEAK_PASSWORD")
-                else -> throw e
-            }
-        }
+    override suspend fun signUp(email: String, password: String) = translatingErrors {
+        auth.createUserWithEmailAndPassword(email, password).await()
     }
 
     override suspend fun signOut() {
@@ -63,16 +47,8 @@ class AccountServiceImpl @Inject constructor(
         auth.currentUser!!.delete().await() // operador !! garante que não seja nulo
     }
 
-    override suspend fun sendRecoveryEmail(email: String) {
-        try {
-            auth.sendPasswordResetEmail(email).await()
-        } catch (e: Exception) {
-            when {
-                e.message?.contains("ERROR_USER_NOT_FOUND") == true -> throw Exception("Usuário não encontrado")
-                e.message?.contains("ERROR_INVALID_EMAIL") == true -> throw Exception("E-mail inválido")
-                else -> throw Exception("Erro ao enviar e-mail de recuperação")
-            }
-        }
+    override suspend fun sendRecoveryEmail(email: String) = translatingErrors {
+        auth.sendPasswordResetEmail(email).await()
     }
 
     override suspend fun updatePassword(newPassword: String) {
@@ -87,6 +63,17 @@ class AccountServiceImpl @Inject constructor(
             when {
                 else -> throw Exception("Erro ao atualizar a senha")
             }
+        }
+    }
+
+    // Roda a chamada ao Firebase e converte qualquer falha em AuthException
+    private suspend fun translatingErrors(call: suspend () -> Any?) {
+        try {
+            call()
+        } catch (e: CancellationException) {
+            throw e // cancelamento de coroutine não é erro de login
+        } catch (e: Exception) {
+            throw AuthException(e.toAuthError(), e)
         }
     }
 }

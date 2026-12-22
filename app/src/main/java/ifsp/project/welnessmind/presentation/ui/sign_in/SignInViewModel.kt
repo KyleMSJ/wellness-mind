@@ -5,8 +5,10 @@ import ifsp.project.welnessmind.HOME_SCREEN
 import ifsp.project.welnessmind.RECOVERY_SCREEN
 import ifsp.project.welnessmind.SIGN_IN_SCREEN
 import ifsp.project.welnessmind.SIGN_UP_SCREEN
+import ifsp.project.welnessmind.domain.model.AuthException
 import ifsp.project.welnessmind.domain.repository.AccountService
 import ifsp.project.welnessmind.presentation.ui.WelnessAppViewModel
+import ifsp.project.welnessmind.presentation.ui.toMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,13 +53,10 @@ class SignInViewModel @Inject constructor(
                 _errorMessage.value = null
                 openAndPopUp(HOME_SCREEN, SIGN_IN_SCREEN)
 
+            } catch (e: AuthException) {
+                _errorMessage.value = e.error.toMessage("Erro ao fazer login. Tente novamente")
             } catch (e: Exception) {
-                when (e.message) {
-                    "ERROR_USER_NOT_FOUND" -> _errorMessage.value = "Usuário não encontrado"
-                    "ERROR_WRONG_PASSWORD" -> _errorMessage.value = "Senha incorreta"
-                    "ERROR_INVALID_EMAIL" -> _errorMessage.value = "Email inválido"
-                    else -> _errorMessage.value = "Erro ao fazer login. Tente novamente"
-                }
+                _errorMessage.value = "Erro ao fazer login. Tente novamente"
             }
         }
     }

@@ -38,3 +38,12 @@
 **Resultado (2026-12-13):** é essa mudança que faz o emulador funcionar. Com a flag ligada, uma conta cadastrada pelo app apareceu no Emulator UI (`localhost:4000/auth`) e não no console do Firebase real. Até então, o `FirebaseModule` compilado não tinha a chamada `useEmulator`, e o app sempre ia para o Firebase real. Depois desta mudança, foi preciso um `clean` uma única vez, para descartar o bytecode antigo; depois dele, trocar a flag não exige mais `clean`. Se o teste falhar de novo, primeiro confirme que o APK novo foi instalado: o `lastUpdateTime` em `adb shell dumpsys package ifsp.project.welnessmind` deve ter mudado.
 
 **Cuidado relacionado:** o `~/.gradle/gradle.properties` deve ser salvo em UTF-8 **sem BOM**. O Notepad e o PowerShell (`Out-File`, `Set-Content -Encoding utf8`) gravam um BOM no início, e com ele o Gradle lê a primeira chave com lixo na frente e ignora a propriedade.
+
+## 2026-12-21 — Erros de autenticação traduzidos pelo errorCode
+
+**Decisão:** o `AccountServiceImpl` converte as exceções do Firebase em `AuthException(AuthError)`, usando o tipo da exceção e o `errorCode`. Os ViewModels escolhem o texto a partir do `AuthError`. No login, e-mail sem conta e senha errada mostram a mesma mensagem: "E-mail ou senha incorretos".
+
+**Por quê:**
+- O código procurava `ERROR_...` dentro de `e.message`, mas o Firebase entrega o código em `FirebaseAuthException.errorCode`.
+- Mensagens diferentes para "usuário não existe" e "senha incorreta" revelam quais e-mails têm conta. Além disso, a proteção contra enumeração de e-mails do Firebase, quando ligada, devolve o mesmo erro nos dois casos.
+- `AuthError` é Kotlin puro em `domain`, então a tela não depende do Firebase.
