@@ -86,20 +86,20 @@ fun ConditionalScreen(navController: NavController) {
                 modifier = Modifier.padding(24.dp)
             ) {
                 Text(
-                    text = "Descubra o que o $appName pode fazer por você:",
+                    text = "O que você pode fazer no $appName:",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Aqui no $appName, acreditamos que cuidar da sua saúde mental pode ser simples e transformador.",
+                    text = "Aqui no $appName, acreditamos que cuidar da sua saúde mental pode ser simples e prático.",
                     fontSize = 16.sp
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 val taskDescriptions = listOf(
-                    "• Crie rotinas saudáveis que se encaixam no seu dia a dia",
-                    "• Organize suas informações e reduza a sobrecarga mental",
-                    "• Desfrute de dicas personalizadas para melhorar seu bem-estar"
+                    "• Monte rotinas que se encaixem no seu dia a dia",
+                    "• Reúna suas tarefas e hábitos em um só lugar",
+                    "• Consulte relatórios sobre o que você registrou"
                 )
                 LazyColumn {
                     items(taskDescriptions) { description ->

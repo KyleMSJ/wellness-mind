@@ -47,3 +47,13 @@
 - O código procurava `ERROR_...` dentro de `e.message`, mas o Firebase entrega o código em `FirebaseAuthException.errorCode`.
 - Mensagens diferentes para "usuário não existe" e "senha incorreta" revelam quais e-mails têm conta. Além disso, a proteção contra enumeração de e-mails do Firebase, quando ligada, devolve o mesmo erro nos dois casos.
 - `AuthError` é Kotlin puro em `domain`, então a tela não depende do Firebase.
+
+## 2026-12-23 — Textos das telas iniciais sem promessa de efeito na saúde
+
+**Decisão:** a `FirstScreen` e a `ConditionalScreen` descrevem o que dá para fazer no app (organizar, registrar, consultar), e não o que ele causa na pessoa. A `FirstScreen` avisa que o app é uma ferramenta de organização pessoal, não um serviço de saúde. O parágrafo da `ConditionalScreen` foi mantido, trocando "transformador" por "prático".
+
+**Por quê:**
+- Frases como "reduzir o estresse" e "melhoram sua saúde mental" afirmam um efeito que o app não pode comprovar, o que contraria as regras de escopo.
+- Os textos citam tarefas, hábitos e relatórios, que estão planejados. Se alguma dessas funções for cortada, o texto muda junto.
+
+**Próximos passos (fora do MVP):** dicas personalizadas a partir da análise dos dados, talvez com um modelo treinado (não generativo). Ficam como trabalho futuro na defesa, por aumentarem a complexidade. Antes de implementar, conferir com as regras de escopo (sem diagnóstico nem previsão).

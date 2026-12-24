@@ -79,7 +79,7 @@ fun FirstScreen(navController: NavController) {
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Ajude a sua mente a se sentir mais leve e saudável",
+                        text = "Um espaço para organizar o seu dia a dia",
                         fontStyle = Italic,
                         style = MaterialTheme.typography.labelSmall
                     )
@@ -92,18 +92,16 @@ fun FirstScreen(navController: NavController) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "O $appName é um aplicativo desenvolvido para ajudar você a gerenciar a sobrecarga de informações do dia a dia " +
-                            "e encontrar equilíbrio mental. " +
-                            "\nAtravés de ferramentas simples e práticas, nós ajudamos você a criar rotinas saudáveis, " +
-                            "reduzir o estresse e promover o bem-estar.",
+                    text = "O $appName é um aplicativo para organizar tarefas, hábitos e rotinas do dia a dia." +
+                            "\nÉ uma ferramenta de organização pessoal, não um serviço de saúde.",
                     textAlign = TextAlign.Center,
                     fontSize = 16.sp
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 val taskDescriptions = listOf(
                     "• Organize suas tarefas de forma clara e simples",
-                    "• Reduza distrações digitais com foco no que realmente importa",
-                    "• Estabeleça hábitos que melhoram sua saúde mental"
+                    "• Defina prioridades separando o que é urgente do que é importante",
+                    "• Registre seus hábitos e acompanhe sua frequência"
                 )
                 LazyColumn {
                     items(taskDescriptions) { description ->
