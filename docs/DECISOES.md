@@ -67,3 +67,13 @@
 - Com a pilha antiga, o "voltar" de um usuário logado levava às telas de "Primeiro acesso / Já tenho cadastro".
 
 **Consequência:** na Home e na tela de edição após o cadastro, o "voltar" fecha o app.
+
+## 2026-12-23 — Login com Google segue o fluxo do login comum
+
+**Decisão:** o login com Google autentica no Firebase Auth (`signInWithGoogle`) e vai para a `HOME_SCREEN`, com a mesma navegação e os mesmos erros (`AuthException`) do login por e-mail, inclusive no primeiro acesso. O botão usa `GetSignInWithGoogleOption`, feita para clique em botão, no lugar de `GetGoogleIdOption`. Fechar a janela do Google não mostra erro.
+
+**Por quê:**
+- A `EditScreen`, para onde vai o cadastro por e-mail, ainda não salva os dados e não tem saída. O nome já vem na conta Google. O primeiro acesso será tratado pelo onboarding ("logado sem perfil"), qualquer que seja a forma de entrar.
+- O app não grava nada no Firestore para quem entra com Google.
+
+**Limitação aceita no MVP:** o app não verifica e-mail. Pelo comportamento padrão do Firebase (ainda não testado neste projeto), se uma conta de e-mail e senha não verificada entrar com o Google usando o mesmo Gmail, a senha é removida. "Esqueceu sua senha?" permite criar outra.

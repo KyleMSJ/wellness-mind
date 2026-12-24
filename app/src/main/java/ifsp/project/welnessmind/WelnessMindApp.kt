@@ -50,7 +50,12 @@ fun rememberAppState(navController: NavHostController = rememberNavController())
 
 fun NavGraphBuilder.appGraph(appState: WelnessMindAppState) {
     composable(FIRST_SCREEN) { FirstScreen(navController = appState.navController) }
-    composable(CONDITIONAL_SCREEN) { ConditionalScreen(navController = appState.navController) }
+    composable(CONDITIONAL_SCREEN) {
+        ConditionalScreen(
+            navController = appState.navController,
+            clearAndNavigate = { route -> appState.clearAndNavigate(route) }
+        )
+    }
     composable(SIGN_IN_SCREEN) {
         SignInScreen(
             openAndPopUp = { route, popUp -> appState.navigateAndPopUp(route, popUp) },

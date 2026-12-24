@@ -1,6 +1,7 @@
 package ifsp.project.welnessmind.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import ifsp.project.welnessmind.domain.model.AuthException
 import ifsp.project.welnessmind.domain.model.User
 import ifsp.project.welnessmind.domain.repository.AccountService
@@ -37,6 +38,11 @@ class AccountServiceImpl @Inject constructor(
 
     override suspend fun signUp(email: String, password: String) = translatingErrors {
         auth.createUserWithEmailAndPassword(email, password).await()
+    }
+
+    // Na primeira vez, o Firebase já cria a conta: não existe "cadastro" separado para o Google
+    override suspend fun signInWithGoogle(idToken: String) = translatingErrors {
+        auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
     }
 
     override suspend fun signOut() {
