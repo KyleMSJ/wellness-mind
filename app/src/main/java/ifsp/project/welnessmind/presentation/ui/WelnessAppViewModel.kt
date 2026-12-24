@@ -9,6 +9,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 open class WelnessAppViewModel : ViewModel() {
+    // Navegação fica fora do try da autenticação: se a tela falhar, a mensagem não acusa o login
+    protected fun navigateSafely(onError: () -> Unit, navigate: () -> Unit) {
+        try {
+            navigate()
+        } catch (e: Exception) {
+            Log.e(ERROR_TAG, "Falha ao navegar", e)
+            onError()
+        }
+    }
+
     fun launchCatching(block: suspend CoroutineScope.() -> Unit) =
         viewModelScope.launch(
             CoroutineExceptionHandler { _, throwable ->

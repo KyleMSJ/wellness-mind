@@ -1,6 +1,8 @@
 package ifsp.project.welnessmind.presentation.ui.sign_in
 
+import android.util.Log
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ifsp.project.welnessmind.ERROR_TAG
 import ifsp.project.welnessmind.HOME_SCREEN
 import ifsp.project.welnessmind.RECOVERY_SCREEN
 import ifsp.project.welnessmind.SIGN_IN_SCREEN
@@ -36,28 +38,34 @@ class SignInViewModel @Inject constructor(
         password.value = newPassword
     }
 
-    fun onSignInClick(openAndPopUp: (String, String) -> Unit) { // função para lidar com o clique no botão de login
+    fun onSignInClick(clearAndNavigate: (String) -> Unit) { // função para lidar com o clique no botão de login
         launchCatching {
+            if (email.value.isEmpty()) {
+                _errorMessage.value = "Email não pode ser vazio"
+                return@launchCatching
+            }
+            if (password.value.isEmpty()) {
+                _errorMessage.value = "Senha não pode ser vazia"
+                return@launchCatching
+            }
+
+            // 1. Autenticação. Se signIn não lançar exceção, o Firebase Auth já validou a senha
             try {
-                if (email.value.isEmpty()) {
-                    _errorMessage.value = "Email não pode ser vazio"
-                    return@launchCatching
-                }
-                if (password.value.isEmpty()) {
-                    _errorMessage.value = "Senha não pode ser vazia"
-                    return@launchCatching
-                }
-
-                // Se signIn não lançar exceção, o Firebase Auth já validou a senha
                 accountService.signIn(email.value, password.value)
-                _errorMessage.value = null
-                openAndPopUp(HOME_SCREEN, SIGN_IN_SCREEN)
-
             } catch (e: AuthException) {
                 _errorMessage.value = e.error.toMessage("Erro ao fazer login. Tente novamente")
+                return@launchCatching
             } catch (e: Exception) {
+                Log.e(ERROR_TAG, "Falha inesperada no login", e)
                 _errorMessage.value = "Erro ao fazer login. Tente novamente"
+                return@launchCatching
             }
+            _errorMessage.value = null
+
+            // 2. Navegação. Esvazia a pilha: logado, o "voltar" não retorna às telas de entrada
+            navigateSafely(
+                onError = { _errorMessage.value = "Login feito, mas não foi possível abrir a próxima tela" }
+            ) { clearAndNavigate(HOME_SCREEN) }
         }
     }
 

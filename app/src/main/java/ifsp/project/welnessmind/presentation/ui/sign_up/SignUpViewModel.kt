@@ -1,6 +1,8 @@
 package ifsp.project.welnessmind.presentation.ui.sign_up
 
+import android.util.Log
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ifsp.project.welnessmind.ERROR_TAG
 import ifsp.project.welnessmind.EDIT_SCREEN
 import ifsp.project.welnessmind.SIGN_IN_SCREEN
 import ifsp.project.welnessmind.SIGN_UP_SCREEN
@@ -58,24 +60,25 @@ class SignUpViewModel @Inject constructor(
         }
     }
 
-    fun onSignUpClick(openAndPopUp: (String, String) -> Unit) {
+    fun onSignUpClick(clearAndNavigate: (String) -> Unit) {
         launchCatching {
-            try {
-                if (email.value.isEmpty()) {
-                    _errorMessage.value = "Email não pode ser vazio"
-                    return@launchCatching
-                }
+            if (email.value.isEmpty()) {
+                _errorMessage.value = "Email não pode ser vazio"
+                return@launchCatching
+            }
 
-                validatePassword(password.value)?.let { error ->
-                    _errorMessage.value = error
-                    return@launchCatching
-                }
-                
-                if (password.value != confirmPassword.value) {
-                    _errorMessage.value = "As senhas não coincidem"
-                    return@launchCatching
-                }
-                
+            validatePassword(password.value)?.let { error ->
+                _errorMessage.value = error
+                return@launchCatching
+            }
+
+            if (password.value != confirmPassword.value) {
+                _errorMessage.value = "As senhas não coincidem"
+                return@launchCatching
+            }
+
+            // 1. Criação da conta
+            try {
                 accountService.signUp(email.value, password.value)
                 val uid = accountService.currentUserId
                 firestoreService.saveUserData(
@@ -83,12 +86,20 @@ class SignUpViewModel @Inject constructor(
                     name = name.value,
                     email = email.value
                 )
-                openAndPopUp(EDIT_SCREEN, SIGN_UP_SCREEN)
             } catch (e: AuthException) {
                 _errorMessage.value = e.error.toMessage("Erro ao fazer cadastro. Tente novamente")
+                return@launchCatching
             } catch (e: Exception) {
+                Log.e(ERROR_TAG, "Falha inesperada no cadastro", e)
                 _errorMessage.value = "Erro ao fazer cadastro. Tente novamente"
+                return@launchCatching
             }
+            _errorMessage.value = null
+
+            // 2. Navegação
+            navigateSafely(
+                onError = { _errorMessage.value = "Conta criada, mas não foi possível abrir a próxima tela" }
+            ) { clearAndNavigate(EDIT_SCREEN) }
         }
     }
 

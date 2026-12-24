@@ -57,3 +57,13 @@
 - Os textos citam tarefas, hábitos e relatórios, que estão planejados. Se alguma dessas funções for cortada, o texto muda junto.
 
 **Próximos passos (fora do MVP):** dicas personalizadas a partir da análise dos dados, talvez com um modelo treinado (não generativo). Ficam como trabalho futuro na defesa, por aumentarem a complexidade. Antes de implementar, conferir com as regras de escopo (sem diagnóstico nem previsão).
+
+## 2026-12-23 — Home provisória e navegação separada da autenticação
+
+**Decisão:** a rota `HOME_SCREEN` passa a ter uma tela provisória, com aviso e botão Sair. No login e no cadastro, o `try` cobre só a autenticação, e a navegação é tratada à parte (`navigateSafely`), com mensagem própria. Depois de entrar, cadastrar ou sair, a pilha de navegação é esvaziada (`clearAndNavigate`).
+
+**Por quê:**
+- Sem `composable(HOME_SCREEN)` no grafo, a navegação lançava exceção depois de um login certo, e o `catch` mostrava "Erro ao fazer login".
+- Com a pilha antiga, o "voltar" de um usuário logado levava às telas de "Primeiro acesso / Já tenho cadastro".
+
+**Consequência:** na Home e na tela de edição após o cadastro, o "voltar" fecha o app.

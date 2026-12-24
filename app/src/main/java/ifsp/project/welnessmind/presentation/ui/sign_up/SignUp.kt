@@ -45,6 +45,7 @@ import androidx.compose.foundation.rememberScrollState
 @Composable
 fun SignUpScreen(
     openAndPopUp: (String, String) -> Unit,
+    clearAndNavigate: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SignUpViewModel = hiltViewModel()
 ) {
@@ -275,7 +276,7 @@ fun SignUpScreen(
         }
 
         Button(
-            onClick = { viewModel.onSignUpClick(openAndPopUp) },
+            onClick = { viewModel.onSignUpClick(clearAndNavigate) },
             colors = ButtonDefaults.buttonColors(
                 containerColor = Blue,
                 contentColor = Color.White

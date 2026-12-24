@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import ifsp.project.welnessmind.presentation.theme.WelnessMindTheme
 import ifsp.project.welnessmind.presentation.ui.ConditionalScreen
 import ifsp.project.welnessmind.presentation.ui.FirstScreen
+import ifsp.project.welnessmind.presentation.ui.home.HomeScreen
 import ifsp.project.welnessmind.presentation.ui.recovery.RecoveryScreen
 import ifsp.project.welnessmind.presentation.ui.sign_in.SignInScreen
 import ifsp.project.welnessmind.presentation.ui.sign_up.SignUpScreen
@@ -51,20 +52,19 @@ fun NavGraphBuilder.appGraph(appState: WelnessMindAppState) {
     composable(FIRST_SCREEN) { FirstScreen(navController = appState.navController) }
     composable(CONDITIONAL_SCREEN) { ConditionalScreen(navController = appState.navController) }
     composable(SIGN_IN_SCREEN) {
-        SignInScreen(openAndPopUp = { route, popUp ->
-            appState.navigateAndPopUp(
-                route,
-                popUp
-            )
-        })
+        SignInScreen(
+            openAndPopUp = { route, popUp -> appState.navigateAndPopUp(route, popUp) },
+            clearAndNavigate = { route -> appState.clearAndNavigate(route) }
+        )
     }
     composable(SIGN_UP_SCREEN) {
-        SignUpScreen(openAndPopUp = { route, popUp ->
-            appState.navigateAndPopUp(
-                route,
-                popUp
-            )
-        })
+        SignUpScreen(
+            openAndPopUp = { route, popUp -> appState.navigateAndPopUp(route, popUp) },
+            clearAndNavigate = { route -> appState.clearAndNavigate(route) }
+        )
+    }
+    composable(HOME_SCREEN) {
+        HomeScreen(clearAndNavigate = { route -> appState.clearAndNavigate(route) })
     }
     composable(EDIT_SCREEN) { EditScreen(openAndPopUp = { route, popUp ->
         appState.navigateAndPopUp(

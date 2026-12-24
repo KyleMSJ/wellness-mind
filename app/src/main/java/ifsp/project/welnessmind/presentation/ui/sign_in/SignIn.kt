@@ -44,6 +44,7 @@ import ifsp.project.welnessmind.presentation.theme.Cyan
 @Composable
 fun SignInScreen(
     openAndPopUp: (String, String) -> Unit,
+    clearAndNavigate: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SignInViewModel = hiltViewModel()
 ) {
@@ -229,7 +230,7 @@ fun SignInScreen(
         }
 
         Button(
-            onClick = { viewModel.onSignInClick(openAndPopUp) },
+            onClick = { viewModel.onSignInClick(clearAndNavigate) },
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF1E98D7),
                 contentColor = Color.White
