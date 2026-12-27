@@ -39,6 +39,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import ifsp.project.welnessmind.R
 import ifsp.project.welnessmind.presentation.theme.Blue
 import ifsp.project.welnessmind.presentation.theme.Cyan
+import ifsp.project.welnessmind.presentation.ui.LoginWithGoogle
 
 @Preview
 @Composable
@@ -242,6 +243,13 @@ fun SignInScreen(
             Spacer(modifier = Modifier.width(8.dp))
             Text("Entrar".uppercase())
         }
+
+        // Quem entrou com Google não tem senha, e o "Sair" traz a pessoa para esta tela
+        LoginWithGoogle(
+            buttonText = R.string.login_with_google,
+            onIdToken = { idToken -> viewModel.onGoogleSignIn(idToken, clearAndNavigate) },
+            onError = { viewModel.onGoogleCredentialError() }
+        )
     }
 
 }

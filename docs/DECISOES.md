@@ -77,3 +77,9 @@
 - O app não grava nada no Firestore para quem entra com Google.
 
 **Limitação aceita no MVP:** o app não verifica e-mail. Pelo comportamento padrão do Firebase (ainda não testado neste projeto), se uma conta de e-mail e senha não verificada entrar com o Google usando o mesmo Gmail, a senha é removida. "Esqueceu sua senha?" permite criar outra.
+
+## 2026-12-27 — Botão do Google também na tela de Login
+
+**Decisão:** a `SignIn` mostra o mesmo botão `LoginWithGoogle` da `ConditionalScreen`.
+
+**Por quê:** o "Sair" leva para a `SignIn`, e quem entrou com Google não tem senha para voltar por ali.
